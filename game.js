@@ -169,7 +169,7 @@ function drawBlock(context, x, y, colorIndex, size, alpha) {
 }
 
 function drawGrid() {
-  ctx.strokeStyle = '#22222e';
+  ctx.strokeStyle = document.documentElement.dataset.theme === 'light' ? '#e3e6f0' : '#22222e';
   ctx.lineWidth = 0.5;
   for (let c = 1; c < COLS; c++) {
     ctx.beginPath();
@@ -301,4 +301,22 @@ document.addEventListener('keydown', e => {
 
 restartBtn.addEventListener('click', init);
 
+const themeSwitch = document.getElementById('theme-switch');
+
+function applyTheme(theme) {
+  document.documentElement.dataset.theme = theme;
+  themeSwitch.checked = theme === 'light';
+  try { localStorage.setItem('theme', theme); } catch (e) {}
+  draw();
+}
+
+themeSwitch.addEventListener('change', () => {
+  applyTheme(themeSwitch.checked ? 'light' : 'dark');
+  themeSwitch.blur(); // evita que Space/flechas manipulen el switch
+});
+
+
+let savedTheme = 'dark';
+try { if (localStorage.getItem('theme') === 'light') savedTheme = 'light'; } catch (e) {}
 init();
+applyTheme(savedTheme);
